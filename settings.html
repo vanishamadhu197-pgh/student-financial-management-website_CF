@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Student Finance Management</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Firebase App & Auth Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css?v=6.1">
+</head>
+
+<body>
+
+  <div class="app-layout" id="appLayout" style="display:none;">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Fixed Left Navigation Sidebar -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+          </span>
+          <span class="logo-text">Student Finance</span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-title">Navigation</div>
+        <a href="index.html" class="nav-item" id="navOverview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="transactions.html" class="nav-item" id="navTransactions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          <span>Transactions</span>
+        </a>
+        <a href="budgets.html" class="nav-item" id="navBudgets">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          <span>Budgets &amp; Limits</span>
+        </a>
+        <a href="reports.html" class="nav-item" id="navAnalytics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Reports</span>
+        </a>
+        <a href="settings.html" class="nav-item active" id="navSettings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card" id="sidebarUserCard">
+          <div class="avatar avatar-sm" id="sidebarAvatar">ST</div>
+          <div class="sidebar-user-meta">
+            <span class="sidebar-user-name" id="sidebarStudentName">Student</span>
+            <span class="sidebar-user-email" id="sidebarUserEmail">Signed in</span>
+          </div>
+          <button class="icon-btn-ghost" id="sidebarLogoutBtn" title="Sign Out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main-wrapper">
+      <header class="app-header">
+        <div class="header-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <span class="header-page-label">Student Finance / <strong>Settings</strong></span>
+        </div>
+      </header>
+
+      <!-- Settings Main Canvas -->
+      <main class="app-main">
+        <div class="bento-canvas">
+
+          <div class="welcome-header">
+            <div>
+              <h1>Settings &amp; Account</h1>
+              <p class="subtitle">Manage your student profile, sample transactions, exports, and session.</p>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <!-- Profile Info Card -->
+            <div class="content-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Student Profile</h2>
+                  <p class="panel-subtitle">Private account details (masked by default)</p>
+                </div>
+                <button type="button" class="privacy-toggle-btn" id="togglePrivacyBtn">Show Details</button>
+              </div>
+
+              <div class="info-kv-list">
+                <div class="info-kv-row">
+                  <span class="info-kv-label">Student ID</span>
+                  <span class="info-kv-val tabular-nums" id="settingsStudentId">#STU-••••</span>
+                </div>
+                <div class="info-kv-row">
+                  <span class="info-kv-label">Email Address</span>
+                  <span class="info-kv-val" id="settingsUserEmailDisplay">••••</span>
+                </div>
+                <div class="info-kv-row">
+                  <span class="info-kv-label">Sign-In Method</span>
+                  <span class="info-kv-val" id="settingsAuthProvider">—</span>
+                </div>
+              </div>
+
+              <form id="settingsProfileForm">
+                <div class="form-group">
+                  <label for="spStudentName">Full Name</label>
+                  <input type="text" id="spStudentName" required>
+                </div>
+                <div class="form-group">
+                  <label for="spUniversity">University / School</label>
+                  <input type="text" id="spUniversity" placeholder="e.g. State University">
+                </div>
+                <button type="submit" class="btn btn-primary">Save Profile</button>
+              </form>
+            </div>
+
+            <!-- Security, Data Management & Account Sign Out -->
+            <div class="content-panel" style="justify-content:space-between;gap:1.5rem;">
+              <div id="changePasswordCard">
+                <div class="panel-header" style="margin-bottom:0.85rem;">
+                  <div>
+                    <h2>Account Security</h2>
+                    <p class="panel-subtitle">Update your password (PBKDF2 salted hash protected)</p>
+                  </div>
+                </div>
+                <form id="changePasswordForm">
+                  <div class="form-group">
+                    <label for="cpCurrentPass">Current Password</label>
+                    <input type="password" id="cpCurrentPass" required autocomplete="current-password">
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="cpNewPass">New Password</label>
+                      <input type="password" id="cpNewPass" minlength="8" placeholder="8+ chars, letter &amp; number" required autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                      <label for="cpConfirmPass">Confirm Password</label>
+                      <input type="password" id="cpConfirmPass" minlength="8" required autocomplete="new-password">
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-secondary">Update Password</button>
+                </form>
+              </div>
+
+              <div>
+                <div class="panel-header" style="margin-bottom:0.75rem;">
+                  <div>
+                    <h2>Encrypted Data &amp; Exports</h2>
+                    <p class="panel-subtitle">Per-account AES-256-GCM encrypted browser vault</p>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:0.65rem;">
+                  <button type="button" class="reset-btn" id="resetDataBtn">↺ Load Sample Spends (Bus ₹13, Tea ₹15, Things ₹50)</button>
+                  <button type="button" class="btn btn-secondary" id="exportCsvBtn" style="justify-content:center;">
+                    Download Transactions CSV
+                  </button>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid var(--border-subtle);padding-top:1.15rem;display:flex;flex-direction:column;gap:0.65rem;">
+                <h3 style="font-size:1rem;font-weight:700;">Session &amp; Account Wipe</h3>
+                <p style="font-size:0.8rem;color:var(--text-muted);">Sessions automatically lock after 30 minutes of inactivity.</p>
+                <button type="button" id="settingsLogoutBtn">Sign Out</button>
+                <button type="button" class="btn-danger-outline" id="deleteAccountBtn">Delete Account &amp; Wipe All Data</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <p>&copy; 2026 Student Finance Management.</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL: Add or Edit Transaction -->
+  <div class="modal-backdrop" id="transactionModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="txModalTitle">Add New Transaction</h3>
+        <button class="modal-close" id="closeTransactionModalBtn">&times;</button>
+      </div>
+      <form id="transactionForm">
+        <input type="hidden" id="txEditId" value="">
+        <div class="form-group">
+          <label for="txDesc">Title / Merchant</label>
+          <input type="text" id="txDesc" placeholder="e.g. Bus, Tea, Things" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txAmount" id="txAmountLabel">Total Amount (₹)</label>
+            <input type="number" id="txAmount" step="0.01" min="0.01" placeholder="15.00" required>
+          </div>
+          <div class="form-group">
+            <label for="txType">Type</label>
+            <select id="txType">
+              <option value="expense">Spend / Expense (-)</option>
+              <option value="income">Income / Top-up (+)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="txCategory">Category</label>
+          <select id="txCategory">
+            <option value="Transport">Transport (Bus / Travel)</option>
+            <option value="Snacks & Things">Snacks &amp; Things (Tea, Snacks, Things)</option>
+            <option value="Food">Food &amp; Dining</option>
+            <option value="Academic">Textbooks &amp; Supplies</option>
+            <option value="Housing">Housing &amp; Utilities</option>
+            <option value="Personal">Personal &amp; Leisure</option>
+            <option value="Income">Scholarship / Top-up / Campus Job</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelTransactionModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="txSubmitBtn">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="script.js?v=6.0"></script>
+  <script src="auth.js?v=2.0"></script>
+</body>
+
+</html>

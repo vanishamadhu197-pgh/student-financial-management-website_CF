@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Student Finance Management</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Firebase App & Auth Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css?v=6.3">
+</head>
+
+<body>
+
+  <!-- ======================================================================
+       AUTH SCREEN — Shown when no user session exists
+       ====================================================================== -->
+  <div id="authScreen" style="display:none;flex-direction:column;align-items:center;justify-content:center;">
+
+    <!-- Login Panel -->
+    <div class="auth-card" id="loginPanel">
+      <div class="auth-logo">
+        <span class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+        </span>
+        <span style="font-size:1.05rem;font-weight:800;color:#1e3a5f;">Student Finance Management</span>
+      </div>
+      <div class="auth-title">Welcome Back</div>
+      <div class="auth-subtitle">Sign in to your student finance account</div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" placeholder="name@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <div class="label-row-between">
+            <label for="loginPassword">Password</label>
+            <a href="#" id="forgotPasswordLink" class="forgot-link">Forgot Password?</a>
+          </div>
+          <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;">
+          Sign In
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <button type="button" class="btn-google" id="googleSignInBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="auth-switch">
+        Don't have an account?
+        <a href="#" id="switchToSignup">Sign Up</a>
+      </div>
+    </div>
+
+    <!-- Sign-Up Panel (hidden by default) -->
+    <div class="auth-card" id="signupPanel" style="display:none;">
+      <div class="auth-logo">
+        <span class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+        </span>
+        <span style="font-size:1.05rem;font-weight:800;color:#1e3a5f;">Student Finance Management</span>
+      </div>
+      <div class="auth-title">Create Your Account</div>
+      <div class="auth-subtitle">Start managing your student finances today</div>
+
+      <div class="auth-error" id="signupError"></div>
+
+      <form id="signupForm">
+        <div class="form-group">
+          <label for="signupFullName">Full Name</label>
+          <input type="text" id="signupFullName" placeholder="Your Full Name" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="signupEmail">Email Address</label>
+          <input type="email" id="signupEmail" placeholder="name@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" placeholder="8+ chars (letters &amp; numbers)" required autocomplete="new-password" minlength="8">
+        </div>
+        <div class="form-group">
+          <label for="signupConfirmPassword">Confirm Password</label>
+          <input type="password" id="signupConfirmPassword" placeholder="Repeat your password" required autocomplete="new-password" minlength="8">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;">
+          Create Account
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <button type="button" class="btn-google" id="googleSignupBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+        </svg>
+        <span>Sign up with Google</span>
+      </button>
+
+      <div class="auth-switch">
+        Already have an account?
+        <a href="#" id="switchToLogin">Sign In</a>
+      </div>
+    </div>
+
+    <!-- Forgot Password Panel (hidden by default) -->
+    <div class="auth-card" id="forgotPasswordPanel" style="display:none;">
+      <div class="auth-logo">
+        <span class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+        </span>
+        <span style="font-size:1.05rem;font-weight:800;color:#1e3a5f;">Student Finance Management</span>
+      </div>
+      <div class="auth-title">Reset Password</div>
+      <div class="auth-subtitle">Enter your registered email to reset your password</div>
+
+      <div class="auth-error" id="resetError"></div>
+      <div class="auth-success" id="resetSuccess"></div>
+
+      <form id="forgotPasswordForm">
+        <div class="form-group">
+          <label for="resetEmail">Email Address</label>
+          <input type="email" id="resetEmail" placeholder="name@example.com" required autocomplete="email">
+        </div>
+
+        <div id="localResetFields" style="display:none;">
+          <div class="form-group">
+            <label for="resetNewPassword">New Password</label>
+            <input type="password" id="resetNewPassword" placeholder="At least 8 characters" autocomplete="new-password" minlength="8">
+          </div>
+          <div class="form-group">
+            <label for="resetConfirmPassword">Confirm New Password</label>
+            <input type="password" id="resetConfirmPassword" placeholder="Repeat new password" autocomplete="new-password" minlength="8">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="resetSubmitBtn" style="width:100%;justify-content:center;padding:0.75rem;">
+          Continue
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        Remembered your password?
+        <a href="#" id="backToLoginFromForgot">Back to Sign In</a>
+      </div>
+    </div>
+
+  </div><!-- /#authScreen -->
+
+
+  <!-- ======================================================================
+       DASHBOARD PAGE (index.html)
+       ====================================================================== -->
+  <div class="app-layout" id="appLayout" style="display:none;">
+
+    <!-- Mobile Sidebar Backdrop Overlay -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Fixed Left Navigation Sidebar -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <a href="index.html" class="logo">
+          <span class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+          </span>
+          <span class="logo-text">Student Finance</span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-title">Navigation</div>
+        <a href="index.html" class="nav-item active" id="navOverview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="transactions.html" class="nav-item" id="navTransactions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          <span>Transactions</span>
+        </a>
+        <a href="budgets.html" class="nav-item" id="navBudgets">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          <span>Budgets &amp; Limits</span>
+        </a>
+        <a href="reports.html" class="nav-item" id="navAnalytics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Reports</span>
+        </a>
+        <a href="settings.html" class="nav-item" id="navSettings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card" id="sidebarUserCard">
+          <div class="avatar avatar-sm" id="sidebarAvatar">ST</div>
+          <div class="sidebar-user-meta">
+            <span class="sidebar-user-name" id="sidebarStudentName">Student</span>
+            <span class="sidebar-user-email" id="sidebarUserEmail">Signed in</span>
+          </div>
+          <button class="icon-btn-ghost" id="sidebarLogoutBtn" title="Sign Out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="app-main-wrapper">
+
+      <!-- Top Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <span class="header-page-label">Student Finance / <strong>Dashboard</strong></span>
+        </div>
+
+        <div class="header-right">
+          <div class="date-range-row" id="dateRangeRow" role="group" aria-label="Date Range">
+            <button type="button" class="date-range-btn" data-range="today">Today</button>
+            <button type="button" class="date-range-btn" data-range="yesterday">Yesterday</button>
+            <button type="button" class="date-range-btn" data-range="week">This Week</button>
+            <button type="button" class="date-range-btn active" data-range="month">This Month</button>
+            <button type="button" class="date-range-btn" data-range="all">All Time</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Canvas -->
+      <main class="app-main" id="dashboardSection">
+        <div class="bento-canvas">
+
+          <!-- Hero Banner with Single Prominent Add Transaction CTA -->
+          <div class="welcome-header">
+            <div>
+              <h1>Dashboard — Welcome, <span id="heroStudentName">Student</span>! 👋</h1>
+              <p class="subtitle" id="heroSubtitle">Entered Amount, Daily Spends &amp; Remaining Balance Overview</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-hero-add-tx" id="openTransactionModalBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75">
+                  <line x1="12" x2="12" y1="5" y2="19" />
+                  <line x1="5" x2="19" y1="12" y2="12" />
+                </svg>
+                <span>FundFlow</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Top Row: 3 Financial Summary KPI Cards -->
+          <div class="kpi-grid">
+            <!-- Card 1: Total Balance (Entered Amount + Total Spent) -->
+            <div class="kpi-card kpi-card-balance" id="cardBalance">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Balance</span>
+                <span class="kpi-icon bg-blue-subtle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiBalance">₹0.00</div>
+
+              <div class="balance-breakdown-box">
+                <div class="balance-row">
+                  <span class="balance-row-label">Entered Amount</span>
+                  <div class="balance-row-right">
+                    <span class="balance-row-val text-emerald tabular-nums" id="kpiEnteredAmount">₹0.00</span>
+                    <button type="button" class="inline-edit-chip" id="toggleEnteredEditBtn" title="Change entered amount">Edit</button>
+                  </div>
+                </div>
+                <form class="inline-entered-form" id="inlineEnteredForm" style="display:none;">
+                  <input type="number" id="inlineEnteredInput" step="0.01" min="0" placeholder="Enter amount" required>
+                  <button type="submit" class="btn btn-primary btn-xs">Save</button>
+                  <button type="button" class="btn btn-secondary btn-xs" id="cancelInlineEnteredBtn">✕</button>
+                </form>
+                <div class="balance-row">
+                  <span class="balance-row-label">Total Spent</span>
+                  <span class="balance-row-val text-rose tabular-nums" id="kpiTotalSpent">-₹0.00</span>
+                </div>
+              </div>
+
+              <div class="kpi-footer" style="margin-top:0.6rem;">
+                <span class="trend-badge trend-up" id="kpiBalanceBadge">
+                  <span>Remaining</span>
+                </span>
+                <span class="kpi-growth-text" id="kpiBalanceGrowth">Entered − Spent</span>
+              </div>
+            </div>
+
+            <!-- Card 2: Transport Expenses -->
+            <div class="kpi-card" id="cardTransport">
+              <div class="kpi-top">
+                <span class="kpi-label">Transport Expenses</span>
+                <span class="kpi-icon bg-purple-subtle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiTransportExpenses">₹0.00</div>
+              <div class="kpi-footer">
+                <span class="trend-badge trend-neutral">
+                  <span>Transport</span>
+                </span>
+                <span class="kpi-sub-text" id="kpiTransportSub">Bus, Auto, Travel</span>
+              </div>
+            </div>
+
+            <!-- Card 3: Snacks & Things Expenses -->
+            <div class="kpi-card" id="cardSnacksThings">
+              <div class="kpi-top">
+                <span class="kpi-label">Snacks &amp; Things Expenses</span>
+                <span class="kpi-icon bg-amber-subtle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiSnacksThingsExpenses">₹0.00</div>
+              <div class="kpi-footer">
+                <span class="trend-badge trend-amber">
+                  <span>Snacks / Things</span>
+                </span>
+                <span class="kpi-sub-text" id="kpiSnacksThingsSub">Tea, Snacks, Daily Things</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle Row: Interactive Spending & Balance Chart (Above Quick Spend Transaction) -->
+          <div class="content-panel" id="dashboardChartCard">
+            <div class="panel-header">
+              <div>
+                <h2>Spending Overview Chart</h2>
+                <p class="panel-subtitle">Visual breakdown of your spending categories &amp; balance flow</p>
+              </div>
+              <div class="filter-pills" id="chartModePills">
+                <button type="button" class="pill active" data-chart-mode="categories">By Category</button>
+                <button type="button" class="pill" data-chart-mode="balance">Balance vs Spent</button>
+              </div>
+            </div>
+            <div class="dashboard-chart-wrap">
+              <canvas id="dashboardChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Dashboard Quick Spend Card (Dedicated Dashboard Entry Widget) -->
+          <div class="content-panel" id="quickSpendCard">
+            <div class="panel-header">
+              <div>
+                <h2>Quick Spend Transaction</h2>
+                <p class="panel-subtitle">Quickly record daily student expenses like Bus, Tea, Snacks, or Things</p>
+              </div>
+            </div>
+
+            <form id="quickSpendForm" class="quick-spend-form">
+              <div class="quick-form-grid">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="quickDesc">Item / Description</label>
+                  <input type="text" id="quickDesc" placeholder="e.g. Bus, Tea, Things" required>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="quickAmount" id="quickAmountLabel">Amount (₹)</label>
+                  <input type="number" id="quickAmount" step="0.01" min="0.01" placeholder="15" required>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="quickCategory">Expense Category</label>
+                  <select id="quickCategory">
+                    <option value="Transport">Transport (Bus / Travel)</option>
+                    <option value="Snacks & Things">Snacks &amp; Things (Tea, Items)</option>
+                    <option value="Food">Food &amp; Meals</option>
+                    <option value="Academic">Textbooks &amp; Supplies</option>
+                    <option value="Housing">Housing &amp; Utilities</option>
+                    <option value="Personal">Personal &amp; Leisure</option>
+                  </select>
+                </div>
+                <div class="quick-submit-wrap">
+                  <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+                    + Spend
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="quick-presets-section">
+              <span class="quick-presets-label">Quick Presets (1-Click Add):</span>
+              <div class="quick-presets-row">
+                <button type="button" class="preset-chip" data-desc="Bus" data-amount="13" data-cat="Transport">
+                  🚌 Bus — ₹13 (Transport)
+                </button>
+                <button type="button" class="preset-chip" data-desc="Tea" data-amount="15" data-cat="Snacks & Things">
+                  ☕ Tea — ₹15 (Snacks)
+                </button>
+                <button type="button" class="preset-chip" data-desc="Things" data-amount="50" data-cat="Snacks & Things">
+                  🛍️ Things — ₹50 (Things)
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /.bento-canvas -->
+      </main>
+
+      <footer class="app-footer">
+        <p>&copy; 2026 Student Finance Management.</p>
+      </footer>
+
+    </div><!-- /.app-main-wrapper -->
+  </div><!-- /#appLayout -->
+
+
+  <!-- ======================================================================
+       MODAL 1: Add or Edit Transaction
+       ====================================================================== -->
+  <div class="modal-backdrop" id="transactionModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="txModalTitle">Add New Transaction</h3>
+        <button class="modal-close" id="closeTransactionModalBtn">&times;</button>
+      </div>
+      <form id="transactionForm">
+        <input type="hidden" id="txEditId" value="">
+
+        <div class="form-group">
+          <label for="txDesc">Title / Merchant</label>
+          <input type="text" id="txDesc" placeholder="e.g. Bus, Tea, Things" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txAmount" id="txAmountLabel">Total Amount (₹)</label>
+            <input type="number" id="txAmount" step="0.01" min="0.01" placeholder="15.00" required>
+          </div>
+          <div class="form-group">
+            <label for="txType">Type</label>
+            <select id="txType">
+              <option value="expense">Spend / Expense (-)</option>
+              <option value="income">Income / Top-up (+)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="txCategory">Category</label>
+          <select id="txCategory">
+            <option value="Transport">Transport (Bus / Travel)</option>
+            <option value="Snacks & Things">Snacks &amp; Things (Tea, Snacks, Things)</option>
+            <option value="Food">Food &amp; Dining</option>
+            <option value="Academic">Textbooks &amp; Supplies</option>
+            <option value="Housing">Housing &amp; Utilities</option>
+            <option value="Personal">Personal &amp; Leisure</option>
+            <option value="Income">Scholarship / Top-up / Campus Job</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelTransactionModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="txSubmitBtn">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       MODAL 2: Edit Entered Amount & Limits
+       ====================================================================== -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Entered Amount, Limits &amp; Goals</h3>
+        <button class="modal-close" id="closeProfileModalBtn">&times;</button>
+      </div>
+      <form id="profileForm">
+        <div class="form-group">
+          <label for="inputStudentName">Student Name</label>
+          <input type="text" id="inputStudentName" placeholder="Your Full Name" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputExactBalance" id="lblExactBalance">Entered Amount (₹)</label>
+            <input type="number" id="inputExactBalance" step="0.01" min="0" required>
+            <p class="field-help">Total amount entered before spends are deducted.</p>
+          </div>
+          <div class="form-group">
+            <label for="inputMonthlyBudget" id="lblMonthlyBudget">Monthly Budget (₹)</label>
+            <input type="number" id="inputMonthlyBudget" step="0.01" min="1" required>
+            <p class="field-help">Monthly spending limit.</p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputTuition" id="lblTuition">Tuition &amp; Aid (₹)</label>
+            <input type="number" id="inputTuition" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="inputSavingsGoal" id="lblSavingsGoal">Savings Goal Target (₹)</label>
+            <input type="number" id="inputSavingsGoal" step="0.01" min="1" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputSavingsCurrent" id="lblSavingsCurrent">Current Savings Saved (₹)</label>
+          <input type="number" id="inputSavingsCurrent" step="0.01" min="0" required>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelProfileModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Numbers</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Visual Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Application Scripts -->
+  <script src="script.js?v=6.3"></script>
+  <script src="auth.js?v=2.0"></script>
+</body>
+
+</html>
